@@ -132,6 +132,17 @@ function imageIdFromPath(imagePath) {
   return imagePath && imagePath.startsWith('/api/images/') ? imagePath.replace('/api/images/', '') : null;
 }
 
+// Links may be typed without "https://" (e.g. "www.linkedin.com/in/me").
+// Add it to anything that looks like a web address; leave "#contact",
+// "/path", "mailto:..." and full URLs unchanged.
+function normalizeLink(value) {
+  const v = String(value || '').trim();
+  if (!v) return v;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('#') || v.startsWith('/')) return v;
+  if (/^[^\s@/]+\.[a-z]{2,}(?=[/?#:]|$)/i.test(v)) return `https://${v}`;
+  return v;
+}
+
 // Escape user input before putting it into an HTML email.
 function escapeHtml(str) {
   return String(str)
@@ -664,8 +675,8 @@ app.post('/api/projects', requireAuth, uploadPhotos, async (req, res) => {
       category: category.trim(),
       description: description.trim(),
       tech: techArray,
-      github: github ? github.trim() : 'https://github.com/lakmali-smkl',
-      demo: demo ? demo.trim() : '#contact',
+      github: github ? normalizeLink(github) : 'https://github.com/lakmali-smkl',
+      demo: demo ? normalizeLink(demo) : '#contact',
       images,
       image: images[0] || null,
       createdAt: new Date().toISOString()
@@ -702,8 +713,8 @@ app.put('/api/projects/:id', requireAuth, uploadPhotos, async (req, res) => {
       category: category ? category.trim() : project.category,
       description: description ? description.trim() : project.description,
       tech: techArray,
-      github: github ? github.trim() : project.github,
-      demo: demo ? demo.trim() : project.demo,
+      github: github ? normalizeLink(github) : project.github,
+      demo: demo ? normalizeLink(demo) : project.demo,
       images,
       image: images[0] || null,
       updatedAt: new Date().toISOString()
@@ -757,8 +768,8 @@ app.post('/api/profile', requireAuth, upload.single('photo'), async (req, res) =
       email: email ? email.trim() : existing.email,
       phone: phone ? phone.trim() : existing.phone,
       location: location ? location.trim() : existing.location,
-      linkedin: linkedin ? linkedin.trim() : existing.linkedin,
-      github: github ? github.trim() : existing.github,
+      linkedin: linkedin ? normalizeLink(linkedin) : existing.linkedin,
+      github: github ? normalizeLink(github) : existing.github,
       bio: bio ? bio.trim() : existing.bio,
       about: about ? about.trim() : existing.about,
       photo,
@@ -896,6 +907,8 @@ function buildResourceItem(def, body, images, existing = {}) {
         return;
       }
       val = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+    } else if (key === 'link' && typeof val === 'string') {
+      val = normalizeLink(val);
     } else if (typeof val === 'string') {
       val = val.trim();
     }
@@ -1192,7 +1205,7 @@ async function main() {
   });
 }
 
-module.exports = { app, initApp, buildResourceItem, RESOURCES };
+module.exports = { app, initApp, buildResourceItem, RESOURCES, normalizeLink };
 
 // Only start listening when run directly (`node server.js`), not when the
 // test suite require()s this file.

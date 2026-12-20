@@ -996,7 +996,7 @@
             <div class="admin-form-row">
               <div class="form-group">
                 <label for="proj-github" class="form-label">GitHub Repository URL</label>
-                <input type="url" id="proj-github" class="form-input" placeholder="https://github.com/your-username/repo" />
+                <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="proj-github" class="form-input" placeholder="https://github.com/your-username/repo" />
               </div>
               <div class="form-group">
                 <label for="proj-demo" class="form-label">Live Demo / Preview URL</label>
@@ -1222,7 +1222,7 @@
             </div>
             <div class="form-group">
               <label for="event-link" class="form-label">Related Link (optional)</label>
-              <input type="url" id="event-link" class="form-input" placeholder="https://..." />
+              <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="event-link" class="form-input" placeholder="https://..." />
             </div>
             <div class="form-group">
               <label for="event-image-file" class="form-label">Event Photos</label>
@@ -1337,7 +1337,7 @@
             </div>
             <div class="form-group">
               <label for="ach-link" class="form-label">Related Link (optional)</label>
-              <input type="url" id="ach-link" class="form-input" placeholder="https://..." />
+              <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="ach-link" class="form-input" placeholder="https://..." />
             </div>
             <div class="form-group">
               <label for="ach-image-file" class="form-label">Photos</label>
@@ -1397,7 +1397,7 @@
             <div class="admin-form-row">
               <div class="form-group">
                 <label for="pub-link" class="form-label">Link to Read</label>
-                <input type="url" id="pub-link" class="form-input" placeholder="https://..." />
+                <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="pub-link" class="form-input" placeholder="https://..." />
               </div>
               <div class="form-group">
                 <label for="pub-tags" class="form-label">Tags (comma separated)</label>
@@ -1485,7 +1485,7 @@
             </div>
             <div class="form-group">
               <label for="testi-link" class="form-label">Profile Link (optional)</label>
-              <input type="url" id="testi-link" class="form-input" placeholder="e.g. their LinkedIn URL" />
+              <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="testi-link" class="form-input" placeholder="e.g. their LinkedIn URL" />
             </div>
             <div class="form-group">
               <label for="testi-image-file" class="form-label">Photos</label>
@@ -1569,11 +1569,11 @@
           <div class="admin-form-row">
             <div class="form-group">
               <label for="prof-linkedin" class="form-label">LinkedIn Profile URL</label>
-              <input type="url" id="prof-linkedin" class="form-input" placeholder="https://linkedin.com/in/your-profile" />
+              <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="prof-linkedin" class="form-input" placeholder="e.g. www.linkedin.com/in/your-profile" />
             </div>
             <div class="form-group">
               <label for="prof-github" class="form-label">GitHub Profile URL</label>
-              <input type="url" id="prof-github" class="form-input" placeholder="https://github.com/your-username" />
+              <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="prof-github" class="form-input" placeholder="e.g. github.com/your-username" />
             </div>
           </div>
 
@@ -1724,7 +1724,7 @@
                   </div>
                   <div class="form-group">
                     <label for="research-link" class="form-label">Private Link (optional)</label>
-                    <input type="url" id="research-link" class="form-input" placeholder="e.g. link to your draft / Drive folder" />
+                    <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="research-link" class="form-input" placeholder="e.g. link to your draft / Drive folder" />
                   </div>
                 </div>
                 <div class="form-group">
@@ -1776,7 +1776,7 @@
                 <input type="hidden" id="paper-edit-id" value="" />
                 <input type="text" id="paper-title" class="form-input" placeholder="Paper title *" required />
                 <input type="text" id="paper-authors" class="form-input" placeholder="Authors / Year" />
-                <input type="url" id="paper-link" class="form-input" placeholder="Link (DOI / PDF)" />
+                <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="paper-link" class="form-input" placeholder="Link (DOI / PDF)" />
                 <select id="paper-status" class="form-input">
                   <option value="Not Started">Not Started</option>
                   <option value="In Progress">In Progress</option>
@@ -1854,7 +1854,7 @@
               <form id="research-resource-form" class="research-table-form">
                 <input type="hidden" id="resource-edit-id" value="" />
                 <input type="text" id="resource-title" class="form-input" placeholder="Name *" required />
-                <input type="url" id="resource-url" class="form-input" placeholder="Link" />
+                <input type="text" inputmode="url" autocomplete="url" spellcheck="false" data-url-field id="resource-url" class="form-input" placeholder="Link" />
                 <select id="resource-type" class="form-input">
                   <option value="Dataset">Dataset</option>
                   <option value="Tool">Tool</option>

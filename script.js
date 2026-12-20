@@ -63,6 +63,28 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/"/g, '&quot;');
   }
 
+  // Link fields accept "www.linkedin.com/in/me" or "github.com/me" as well
+  // as full addresses: anything that looks like a web address but has no
+  // "https://" gets it added. "#contact", "/page" and "mailto:" are left alone.
+  function normalizeUrlInput(value) {
+    const v = String(value || '').trim();
+    if (!v) return v;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('#') || v.startsWith('/')) return v;
+    if (/^[^\s@/]+\.[a-z]{2,}(?=[/?#:]|$)/i.test(v)) return `https://${v}`;
+    return v;
+  }
+
+  // Tidy every link field when the owner leaves it, and again just before
+  // any form is submitted (capture phase runs before the form's own handler).
+  document.addEventListener('blur', (e) => {
+    if (e.target && e.target.matches && e.target.matches('[data-url-field]')) {
+      e.target.value = normalizeUrlInput(e.target.value);
+    }
+  }, true);
+  document.addEventListener('submit', (e) => {
+    e.target.querySelectorAll('[data-url-field]').forEach(input => { input.value = normalizeUrlInput(input.value); });
+  }, true);
+
   /* ==================== 2. OWNER AUTH (login gate for all edits) ==================== */
   function getToken() {
     try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
@@ -2428,16 +2450,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (profile.linkedin) {
+      const linkedin = normalizeUrlInput(profile.linkedin);
       document.querySelectorAll('a[href*="linkedin.com"]').forEach(el => {
-        el.setAttribute('href', profile.linkedin);
-        if (el.classList.contains('contact-detail-val')) el.textContent = profile.linkedin;
+        el.setAttribute('href', linkedin);
+        if (el.classList.contains('contact-detail-val')) el.textContent = linkedin.replace(/^https?:\/\/(www\.)?/i, '');
       });
     }
 
     if (profile.github) {
+      const github = normalizeUrlInput(profile.github);
       document.querySelectorAll('a[href*="github.com"]').forEach(el => {
-        el.setAttribute('href', profile.github);
-        if (el.classList.contains('contact-detail-val')) el.textContent = profile.github;
+        el.setAttribute('href', github);
+        if (el.classList.contains('contact-detail-val')) el.textContent = github.replace(/^https?:\/\/(www\.)?/i, '');
       });
     }
 
