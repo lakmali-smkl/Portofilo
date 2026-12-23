@@ -63,6 +63,39 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/"/g, '&quot;');
   }
 
+  // Descriptions keep the owner's layout: blank lines start a new
+  // paragraph, single line breaks stay as line breaks, and lines starting
+  // with "-", "*", "•" or "–" become a bullet list ("1." / "1)" a numbered
+  // list). Everything is escaped first, so no HTML can be injected.
+  function formatRichText(text) {
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let para = [];
+    let list = null; // { tag: 'ul' | 'ol', items: [] }
+    const flushPara = () => { if (para.length) out.push(`<p>${para.join('<br>')}</p>`); para = []; };
+    const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.tag}>`); list = null; };
+
+    lines.forEach(raw => {
+      const line = raw.trim();
+      const bullet = line.match(/^[-*•–]\s+(.*)$/);
+      const numbered = !bullet && line.match(/^\d{1,2}[.)]\s+(.*)$/);
+      if (!line) { flushPara(); flushList(); return; }
+      if (bullet || numbered) {
+        const tag = bullet ? 'ul' : 'ol';
+        flushPara();
+        if (list && list.tag !== tag) flushList();
+        if (!list) list = { tag, items: [] };
+        list.items.push(escapeHtml((bullet || numbered)[1]));
+        return;
+      }
+      flushList();
+      para.push(escapeHtml(line));
+    });
+    flushPara();
+    flushList();
+    return out.join('');
+  }
+
   // Link fields accept "www.linkedin.com/in/me" or "github.com/me" as well
   // as full addresses: anything that looks like a web address but has no
   // "https://" gets it added. "#contact", "/page" and "mailto:" are left alone.
@@ -618,7 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="project-body">
           <h3 class="project-title">${escapeHtml(proj.title)}</h3>
-          <p class="project-description">${escapeHtml(proj.description)}</p>
+          <div class="project-description rich-text">${formatRichText(proj.description)}</div>
           <div class="project-tech-stack">
             ${techTags}
           </div>
@@ -2152,7 +2185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${thumb}
               </div>
               ${edu.degree ? `<h4 class="timeline-subtitle">${escapeHtml(edu.degree)}</h4>` : ''}
-              ${edu.description ? `<p class="timeline-description">${escapeHtml(edu.description)}</p>` : ''}
+              ${edu.description ? `<div class="timeline-description rich-text">${formatRichText(edu.description)}</div>` : ''}
               ${tags}
             </div>
           </div>`;
@@ -2189,7 +2222,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
               ${thumb}
             </div>
-            ${exp.description ? `<p class="activity-text">${escapeHtml(exp.description)}</p>` : ''}
+            ${exp.description ? `<div class="activity-text rich-text">${formatRichText(exp.description)}</div>` : ''}
             ${tags}
           </div>`;
       }).join('');
@@ -2236,7 +2269,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="project-body">
             <h3 class="project-title">${escapeHtml(ev.title)}</h3>
             ${metaParts.length ? `<div class="event-meta">${metaParts.join('')}</div>` : ''}
-            ${ev.description ? `<p class="project-description">${escapeHtml(ev.description)}</p>` : ''}
+            ${ev.description ? `<div class="project-description rich-text">${formatRichText(ev.description)}</div>` : ''}
             ${linkBtn}
           </div>
         </article>`;
@@ -2267,7 +2300,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3 class="cert-title">${escapeHtml(c.title)}</h3>
             ${c.organization ? `<p class="cert-issuer"><strong>Issuing Org:</strong> ${escapeHtml(c.organization)}</p>` : ''}
             ${c.date ? `<p class="cert-date"><strong>Date:</strong> ${escapeHtml(c.date)}</p>` : ''}
-            ${c.description ? `<p class="cert-desc">${escapeHtml(c.description)}</p>` : ''}
+            ${c.description ? `<div class="cert-desc rich-text">${formatRichText(c.description)}</div>` : ''}
             <button
               class="btn btn-sm btn-outline btn-cert-preview"
               data-title="${escapeHtml(c.title)}"
@@ -2308,7 +2341,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${HIGHLIGHT_ICONS[h.icon] || HIGHLIGHT_ICONS.graduation}</svg>
           </div>
           <h4 class="stat-title">${escapeHtml(h.title)}</h4>
-          ${h.description ? `<p class="stat-desc">${escapeHtml(h.description)}</p>` : ''}
+          ${h.description ? `<div class="stat-desc rich-text">${formatRichText(h.description)}</div>` : ''}
         </div>`).join('');
     }
     highlightsAdmin.renderList();
@@ -2358,7 +2391,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="project-body">
               <h3 class="project-title">${escapeHtml(a.title)}</h3>
               ${meta ? `<div class="event-meta">${meta}</div>` : ''}
-              ${a.description ? `<p class="project-description">${escapeHtml(a.description)}</p>` : ''}
+              ${a.description ? `<div class="project-description rich-text">${formatRichText(a.description)}</div>` : ''}
               ${linkButton(a.link, 'View')}
             </div>
           </article>`;
@@ -2390,7 +2423,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="publication-type">${escapeHtml(PUBLICATION_TYPES[p.type] || 'Publication')}</span>
               <h3 class="publication-title">${escapeHtml(p.title)}</h3>
               ${meta ? `<div class="event-meta">${meta}</div>` : ''}
-              ${p.description ? `<p class="publication-summary">${escapeHtml(p.description)}</p>` : ''}
+              ${p.description ? `<div class="publication-summary rich-text">${formatRichText(p.description)}</div>` : ''}
               ${tags}
               ${linkButton(p.link, p.type === 'paper' || p.type === 'thesis' ? 'Read Paper' : 'Read')}
             </div>
@@ -2458,7 +2491,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
           <figure class="testimonial-card reveal active">
             <svg class="testimonial-quote-icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2H4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .01-1 1.03V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2h-4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
-            <blockquote class="testimonial-quote">${escapeHtml(t.quote || '')}</blockquote>
+            <blockquote class="testimonial-quote rich-text">${formatRichText(t.quote || '')}</blockquote>
             <figcaption class="testimonial-person">
               <span class="testimonial-avatar">${avatar}</span>
               <span class="testimonial-who">
@@ -2802,10 +2835,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateSeeMore(el) {
     const btn = el.parentElement && el.parentElement.querySelector(':scope > .see-more-btn');
     if (!btn) return;
-    if (el.classList.contains('expanded')) { btn.hidden = false; return; }
+    if (el.classList.contains('expanded')) { btn.hidden = false; el.classList.remove('is-clamped'); return; }
     // Not laid out yet (hidden section / filtered-out card): decide later.
-    if (!el.clientHeight) { btn.hidden = true; return; }
+    if (!el.clientHeight) { btn.hidden = true; el.classList.remove('is-clamped'); return; }
     btn.hidden = el.scrollHeight <= el.clientHeight + 1;
+    el.classList.toggle('is-clamped', !btn.hidden);
   }
 
   const clampObserver = 'ResizeObserver' in window
@@ -3177,7 +3211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modalTitle.textContent = title || 'Certificate Details';
     modalOrg.textContent = org || 'Issuing Organization';
     modalDate.textContent = date || 'Date of Completion';
-    modalDetails.textContent = details || 'This credential validates technical competence and learning milestones.';
+    modalDetails.innerHTML = formatRichText(details || 'This credential validates technical competence and learning milestones.');
 
     certModal.classList.add('open');
     certModal.setAttribute('aria-hidden', 'false');

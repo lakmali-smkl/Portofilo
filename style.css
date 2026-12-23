@@ -3905,12 +3905,19 @@ a.testimonial-name:hover {
   /* Natural height (some originals use flex: 1, which would shrink a
      clamped element to 0px inside the wrapper) */
   flex: 0 0 auto !important;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--clamp-lines);
-  line-clamp: var(--clamp-lines);
+  display: block;
+  /* Cut by height, not -webkit-line-clamp, so descriptions made of several
+     paragraphs and bullet lists are clamped correctly too. */
+  max-height: calc(var(--clamp-lines) * 1.65em);
+  max-height: calc(var(--clamp-lines) * 1lh);
   overflow: hidden;
   width: 100%;
+}
+
+/* Soft fade on the last visible line while the text is cut off */
+.clamp-text.is-clamped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
 }
 
 /* Cards in grids show fewer lines */
@@ -3921,10 +3928,32 @@ a.testimonial-name:hover {
 }
 
 .clamp-text.expanded {
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: none;
+  max-height: none;
   overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* ---------- Descriptions: paragraphs and bullet lists ---------- */
+.rich-text p {
+  margin: 0 0 0.6em;
+}
+.rich-text ul,
+.rich-text ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.25em;
+}
+.rich-text ul { list-style: disc; }
+.rich-text ol { list-style: decimal; }
+.rich-text li {
+  margin: 0.2em 0;
+  padding-left: 0.15em;
+}
+.rich-text li::marker {
+  color: var(--accent-primary);
+}
+.rich-text > :last-child {
+  margin-bottom: 0;
 }
 
 .see-more-btn {
