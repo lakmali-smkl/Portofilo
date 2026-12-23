@@ -2293,11 +2293,6 @@ a.contact-detail-val:hover {
   gap: 1rem;
 }
 
-.login-hint {
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
 /* Small optional-photo thumbnails inside Education / Experience cards */
 .entry-thumb {
   width: 56px;
@@ -3966,4 +3961,171 @@ a.testimonial-name:hover {
   .nav-dropdown-menu {
     transition: none;
   }
+}
+
+/* ==================== LIGHT MODE ====================
+   Dark is the default look. The sun/moon button in the header switches
+   <html data-theme="light"> on and off (remembered in this browser).
+   Variables do most of the work; the rules below fix the colours that are
+   written directly into the dark styles. Photo overlays and the photo
+   viewer stay dark on purpose — they sit on top of pictures. */
+:root { color-scheme: dark; }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f6f8fb;
+  --bg-secondary: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-hover: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.8);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+
+  --accent-primary: #0284c7;
+  --accent-secondary: #4f46e5;
+  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #9333ea 100%);
+  --accent-glow: rgba(2, 132, 199, 0.1);
+  --accent-glow-strong: rgba(2, 132, 199, 0.22);
+
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-hover: rgba(2, 132, 199, 0.45);
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #dc2626;
+
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 28px -10px rgba(15, 23, 42, 0.18);
+  --shadow-glow: 0 0 25px rgba(2, 132, 199, 0.12);
+}
+
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 65%, rgba(79, 70, 229, 0.06) 0%, transparent 40%);
+}
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+
+/* White text on the (darker) light-mode accent colours */
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .filter-btn.active,
+[data-theme="light"] .back-to-top:hover,
+[data-theme="light"] .admin-floating-btn:hover,
+[data-theme="light"] .tab-count-badge,
+[data-theme="light"] .btn-edit:hover,
+[data-theme="light"] .photo-tile-flag,
+[data-theme="light"] .testimonial-avatar-initials { color: #ffffff; }
+[data-theme="light"] .btn-primary { box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25); }
+
+[data-theme="light"] .btn-secondary { background: #e2e8f0; }
+[data-theme="light"] .btn-secondary:hover { background: #cbd5e1; }
+[data-theme="light"] .btn-outline { border-color: rgba(15, 23, 42, 0.18); }
+
+[data-theme="light"] .header { background-color: rgba(255, 255, 255, 0.55); }
+[data-theme="light"] .header.scrolled { background-color: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 0 var(--border-color); }
+[data-theme="light"] .logo-text {
+  background: linear-gradient(135deg, #0f172a 40%, #475569 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+}
+
+/* Small chips, pills and tags */
+[data-theme="light"] .badge-pill,
+[data-theme="light"] .social-link,
+[data-theme="light"] .tag,
+[data-theme="light"] .mini-tag,
+[data-theme="light"] .tech-tag {
+  background: #eef2f7;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .status-tag { background: rgba(15, 23, 42, 0.05); border-color: rgba(15, 23, 42, 0.1); }
+
+/* Profile photo frame and floating badges */
+[data-theme="light"] .profile-frame,
+[data-theme="light"] .profile-placeholder {
+  background: linear-gradient(145deg, #e2e8f0, #f8fafc);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .floating-badge {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.2);
+}
+
+[data-theme="light"] .skill-bar { background-color: #e2e8f0; }
+[data-theme="light"] .timeline-marker { background: #ffffff; }
+[data-theme="light"] .filter-controls { background: rgba(255, 255, 255, 0.9); }
+
+/* Project cards without a photo */
+[data-theme="light"] .project-banner-1 { background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%); }
+[data-theme="light"] .project-banner-2 { background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%); }
+[data-theme="light"] .project-banner-3 { background: linear-gradient(135deg, #dbeafe 0%, #cffafe 100%); }
+[data-theme="light"] .project-banner-4 { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); }
+[data-theme="light"] .banner-icon { color: rgba(15, 23, 42, 0.22); }
+[data-theme="light"] .project-card:hover .banner-icon { color: rgba(2, 132, 199, 0.6); }
+[data-theme="light"] .project-badge { background: rgba(255, 255, 255, 0.92); }
+
+[data-theme="light"] .cv-card { background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%); }
+[data-theme="light"] .cv-notice code { background: rgba(15, 23, 42, 0.06); }
+
+/* Forms */
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-input:focus,
+[data-theme="light"] .admin-form select.form-input { background: #ffffff; }
+[data-theme="light"] .form-status.success { color: #047857; }
+[data-theme="light"] .form-status.error { color: #b91c1c; }
+[data-theme="light"] .btn-delete { color: #dc2626; }
+[data-theme="light"] .btn-delete:hover { color: #ffffff; }
+
+[data-theme="light"] .footer { background: #eef2f7; }
+[data-theme="light"] .footer-bottom { border-top-color: rgba(15, 23, 42, 0.08); }
+
+/* Pop-ups and admin panel */
+[data-theme="light"] .modal-backdrop { background: rgba(15, 23, 42, 0.45); }
+[data-theme="light"] .modal-card { box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); }
+[data-theme="light"] .modal-meta { background: #f1f5f9; }
+[data-theme="light"] .back-to-top { background: rgba(255, 255, 255, 0.95); }
+[data-theme="light"] .admin-floating-btn { background: rgba(255, 255, 255, 0.95); }
+[data-theme="light"] .admin-tabs { background: #eef2f7; }
+[data-theme="light"] .admin-tab-btn.active { background: #ffffff; }
+[data-theme="light"] .admin-project-item,
+[data-theme="light"] .admin-message-item,
+[data-theme="light"] .admin-backup-card { background: #f8fafc; }
+[data-theme="light"] .admin-project-item:hover { background: #f1f5f9; }
+[data-theme="light"] .research-table tbody tr:nth-child(even) { background: rgba(15, 23, 42, 0.03); }
+[data-theme="light"] .research-stackbar { background: rgba(15, 23, 42, 0.08); }
+
+/* Mobile slide-out menu */
+@media (max-width: 1080px) {
+  [data-theme="light"] .nav-menu {
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: -10px 0 30px rgba(15, 23, 42, 0.15);
+  }
+}
+
+/* ==================== THEME TOGGLE BUTTON ==================== */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: var(--bg-glass);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+.theme-toggle:hover { color: var(--accent-primary); border-color: var(--accent-primary); transform: rotate(15deg); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.theme-toggle .icon-sun { display: none; }
+[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+[data-theme="light"] .theme-toggle .icon-moon { display: none; }
+@media (max-width: 360px) {
+  .theme-toggle { width: 36px; height: 36px; }
 }

@@ -2894,6 +2894,33 @@ document.addEventListener('DOMContentLoaded', () => {
     cvElements.forEach(el => { el.hidden = !available; });
   }
 
+  /* ==================== 18c. LIGHT / DARK MODE ==================== */
+  // The saved choice is applied by a tiny script in <head>; this wires the
+  // header button. Dark is the default.
+  (function setupThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const root = document.documentElement;
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      const next = theme === 'light' ? 'dark' : 'light';
+      if (btn) {
+        btn.setAttribute('aria-label', `Switch to ${next} mode`);
+        btn.title = `Switch to ${next} mode`;
+      }
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f8fb' : '#0b0f17');
+    }
+
+    applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const theme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(theme);
+      try { localStorage.setItem('portfolio-theme', theme); } catch (e) { /* private mode: just don't remember */ }
+    });
+  })();
+
   /* ==================== 19. INITIAL RENDER ==================== */
   showCvIfAvailable();
   applySeeMore();
