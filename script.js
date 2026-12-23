@@ -500,6 +500,29 @@ document.addEventListener('DOMContentLoaded', () => {
   async function fetchTestimonials() { cachedTestimonials = await fetchResource('testimonials'); return cachedTestimonials; }
   async function fetchGallery() { cachedGallery = await fetchResource('gallery'); return cachedGallery; }
 
+  // About-section cards. Returns null (not []) when the server can't be
+  // reached, so the page keeps the cards written in index.html instead of
+  // showing none.
+  let cachedHighlights = [];
+  async function fetchHighlights() {
+    try {
+      const res = await fetch(`${API_BASE}/api/highlights`);
+      const json = await res.json();
+      if (!json.success) return null;
+      cachedHighlights = sortHighlights(json.data);
+      return cachedHighlights;
+    } catch (e) {
+      console.warn('Could not reach backend server for highlights:', e);
+      return null;
+    }
+  }
+
+  // Position first (blank = last), then oldest first.
+  function sortHighlights(items) {
+    const pos = (h) => (typeof h.order === 'number' && h.order > 0 ? h.order : Infinity);
+    return [...items].sort((a, b) => (pos(a) - pos(b)) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  }
+
   // Research projects are private: the GET route itself requires the owner's
   // login, so this (unlike fetchResource above) must use authFetch — and
   // must only ever be called while logged in (see openResearchWorkspace()).
@@ -1290,6 +1313,55 @@ document.addEventListener('DOMContentLoaded', () => {
       return [formatDate(g.date), `${n} photo${n === 1 ? '' : 's'}`].filter(Boolean).join(' • ');
     },
     afterChange: () => renderGallery()
+  });
+
+  // Icons the owner can pick for an About card (inner SVG markup, 24x24).
+  const HIGHLIGHT_ICONS = {
+    graduation: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/>',
+    team: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    ai: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+    network: '<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3h14v3M12 8v5"/>',
+    research: '<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>',
+    briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+    rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+    lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'
+  };
+  const HIGHLIGHT_ICON_NAMES = {
+    graduation: 'Graduation cap', globe: 'Globe', book: 'Book', team: 'Team / people', code: 'Code',
+    ai: 'AI / chip', network: 'Network', research: 'Research / microscope', database: 'Database',
+    briefcase: 'Briefcase', award: 'Award', rocket: 'Rocket', lightbulb: 'Lightbulb / ideas', heart: 'Heart / volunteering'
+  };
+
+  const highlightsAdmin = setupResourceAdmin({
+    apiPath: `${API_BASE}/api/highlights`,
+    form: document.getElementById('manage-highlight-form'),
+    idInput: document.getElementById('edit-highlight-id'),
+    formTitleEl: document.getElementById('highlight-form-title'),
+    addTitleText: 'Add About Card',
+    editTitleText: 'Edit About Card',
+    cancelBtn: document.getElementById('btn-cancel-highlight-edit'),
+    saveBtnId: 'btn-save-highlight',
+    listEl: document.getElementById('admin-highlights-list'),
+    emptyText: 'No About cards. The card area beside your About text stays hidden until you add one.',
+    confirmDeleteText: 'Delete this About card?',
+    fields: [
+      { key: 'title', el: document.getElementById('hl-title'), required: true },
+      { key: 'icon', el: document.getElementById('hl-icon') },
+      { key: 'description', el: document.getElementById('hl-desc') },
+      { key: 'order', el: document.getElementById('hl-order') }
+    ],
+    getCache: () => cachedHighlights,
+    buildMeta: (h) => [
+      (typeof h.order === 'number' && h.order > 0) ? `Position ${h.order}` : 'Position: last',
+      HIGHLIGHT_ICON_NAMES[h.icon] || HIGHLIGHT_ICON_NAMES.graduation
+    ].join(' • '),
+    afterChange: () => renderHighlights()
   });
 
   const testimonialsAdmin = setupResourceAdmin({
@@ -2224,6 +2296,24 @@ document.addEventListener('DOMContentLoaded', () => {
     certificatesAdmin.renderList();
   }
 
+  /* ==================== 15a. ABOUT-SECTION HIGHLIGHT CARDS ==================== */
+  async function renderHighlights() {
+    const column = document.getElementById('about-highlights');
+    const items = await fetchHighlights();
+    if (column && items) {
+      column.hidden = items.length === 0;
+      column.innerHTML = items.map(h => `
+        <div class="stat-card reveal active">
+          <div class="stat-icon-wrapper">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${HIGHLIGHT_ICONS[h.icon] || HIGHLIGHT_ICONS.graduation}</svg>
+          </div>
+          <h4 class="stat-title">${escapeHtml(h.title)}</h4>
+          ${h.description ? `<p class="stat-desc">${escapeHtml(h.description)}</p>` : ''}
+        </div>`).join('');
+    }
+    highlightsAdmin.renderList();
+  }
+
   /* ==================== 15b. ACHIEVEMENTS, PUBLICATIONS, GALLERY & TESTIMONIALS ==================== */
   // Each of these sections is hidden on the public site until it has content.
 
@@ -2665,6 +2755,7 @@ document.addEventListener('DOMContentLoaded', () => {
         publications: await fetchPublications(),
         gallery: await fetchGallery(),
         testimonials: await fetchTestimonials(),
+        highlights: (await fetchHighlights()) || [],
         messages: await fetchMessages()
       };
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportObj, null, 2));
@@ -2809,6 +2900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateAuthUI();
   renderProjects();
   applyStoredProfile();
+  renderHighlights();
   renderSkills();
   renderEducation();
   renderExperience();

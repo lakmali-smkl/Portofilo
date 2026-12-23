@@ -697,6 +697,16 @@ ul {
   align-items: stretch;
 }
 
+/* No About cards: the About text uses the full width. */
+.about-grid:has(> .about-stats-column[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+/* A lone last card in the 2-per-row grid spans the full row. */
+.about-stats-column > .stat-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .about-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);

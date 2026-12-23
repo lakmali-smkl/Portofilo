@@ -601,6 +601,23 @@ const RESOURCES = {
     numberFields: [],
     seed: () => []
   },
+  // The highlight cards in the About section (title + short description +
+  // icon). `order` sets their position. Seeded once with the original four
+  // cards; if the owner deletes them all they stay deleted (seedOnce).
+  highlights: {
+    label: 'Highlight card',
+    hasImage: false,
+    seedOnce: true,
+    renumber: true,
+    arrayFields: [],
+    numberFields: ['order'],
+    seed: () => [
+      { order: 1, icon: 'graduation', title: 'University Student', description: 'Pursuing higher education with dedication at University of Jaffna' },
+      { order: 2, icon: 'globe', title: 'Technology Enthusiast', description: 'Passionate about emerging tech, programming, and clean code' },
+      { order: 3, icon: 'book', title: 'Project Learner', description: 'Building hands-on academic and exploratory software projects' },
+      { order: 4, icon: 'team', title: 'Team Player', description: 'Active in IEEE events, peer collaboration, and community initiatives' }
+    ]
+  },
   research: {
     label: 'Research Project',
     hasImage: true,
@@ -611,9 +628,16 @@ const RESOURCES = {
   }
 };
 
+const SeedMarker = resourceModel('seedmarkers');
+
 async function seedResource(name, def) {
   const Model = resourceModel(name);
   if (await Model.countDocuments() > 0) return;
+  if (def.seedOnce) {
+    // Only ever seed once, so deleting every item is respected on restart.
+    if (await SeedMarker.findOne({ id: name }).lean()) return;
+    await SeedMarker.create({ id: name, createdAt: new Date().toISOString() });
+  }
   const items = def.seed().map(item => ({
     id: uuidv4(),
     createdAt: new Date().toISOString(),
@@ -924,6 +948,23 @@ function buildResourceItem(def, body, images, existing = {}) {
   return out;
 }
 
+// For resources with `renumber: true`: keep `order` as 1, 2, 3, ... with no
+// gaps or duplicates. The item just saved (movedId) takes the position it
+// was given and the others move down; a blank position means "last".
+async function renumberOrder(Model, movedId = null) {
+  const all = await Model.find({}, { id: 1, order: 1, createdAt: 1 }).lean();
+  const pos = (i) => (typeof i.order === 'number' && i.order > 0 ? i.order : Infinity);
+  const moved = all.find(i => i.id === movedId);
+  const items = all.filter(i => i !== moved).sort((a, b) =>
+    (pos(a) - pos(b)) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  if (moved) items.splice(Math.min(pos(moved), items.length + 1) - 1, 0, moved);
+  const ops = items
+    .map((item, index) => ({ item, order: index + 1 }))
+    .filter(({ item, order }) => item.order !== order)
+    .map(({ item, order }) => ({ updateOne: { filter: { id: item.id }, update: { $set: { order } } } }));
+  if (ops.length) await Model.bulkWrite(ops);
+}
+
 Object.entries(RESOURCES).forEach(([name, def]) => {
   const Model = resourceModel(name);
   // Always run multer so multipart/form-data text fields get parsed into
@@ -952,6 +993,10 @@ Object.entries(RESOURCES).forEach(([name, def]) => {
         createdAt: new Date().toISOString()
       });
       await Model.create(newItem);
+      if (def.renumber) {
+        await renumberOrder(Model, newItem.id);
+        newItem.order = (await Model.findOne({ id: newItem.id }).lean()).order;
+      }
 
       res.status(201).json({ success: true, data: newItem, message: `${def.label} added successfully!` });
     } catch (err) {
@@ -978,6 +1023,10 @@ Object.entries(RESOURCES).forEach(([name, def]) => {
       // remaining keys, leaving the old value in the database.
       await Model.replaceOne({ id: req.params.id }, updatedItem);
       await deleteImages(removed);
+      if (def.renumber) {
+        await renumberOrder(Model, updatedItem.id);
+        updatedItem.order = (await Model.findOne({ id: updatedItem.id }).lean()).order;
+      }
 
       res.json({ success: true, data: updatedItem, message: `${def.label} updated successfully!` });
     } catch (err) {
@@ -991,6 +1040,7 @@ Object.entries(RESOURCES).forEach(([name, def]) => {
       const deleted = await Model.findOneAndDelete({ id: req.params.id }).lean();
       if (!deleted) return res.status(404).json({ success: false, message: `${def.label} not found` });
       await deleteImages(itemImages(deleted));
+      if (def.renumber) await renumberOrder(Model);
 
       res.json({ success: true, data: deleted, message: `${def.label} deleted successfully!` });
     } catch (err) {
@@ -1132,6 +1182,7 @@ app.post('/api/reset', requireAuth, async (req, res) => {
       for (const item of items) await deleteImages(itemImages(item));
       await Model.deleteMany({});
     }
+    await SeedMarker.deleteMany({});
 
     await seedAllDefaults();
 

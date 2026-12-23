@@ -235,7 +235,7 @@
           </div>
 
           <!-- Key Highlights Grid (No fabricated statistics) -->
-          <div class="about-stats-column">
+          <div class="about-stats-column" id="about-highlights">
             <div class="stat-card reveal">
               <div class="stat-icon-wrapper">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
@@ -950,6 +950,10 @@
           <span>Messages</span>
           <span class="tab-count-badge" id="messages-tab-count" hidden>0</span>
         </button>
+        <button class="admin-tab-btn" data-tab="tab-highlights">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>About Cards</span>
+        </button>
         <button class="admin-tab-btn" data-tab="tab-profile">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Profile &amp; Links</span>
@@ -1294,6 +1298,59 @@
             <div class="admin-project-list" id="admin-certificates-list">
               <!-- Dynamically rendered certificate items with Edit & Delete -->
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: About-section highlight cards -->
+      <div class="admin-tab-content" id="tab-highlights">
+        <div class="admin-form-container">
+          <h4 class="admin-form-heading" id="highlight-form-title">Add About Card</h4>
+          <p class="admin-text">These are the small cards beside your About text (e.g. "University Student", "Team Player"). Add, edit or delete as many as you like. On computers they show 2 per row, so an even number looks best.</p>
+          <form id="manage-highlight-form" class="admin-form">
+            <input type="hidden" id="edit-highlight-id" value="" />
+            <div class="admin-form-row">
+              <div class="form-group">
+                <label for="hl-title" class="form-label">Title <span class="required">*</span></label>
+                <input type="text" id="hl-title" class="form-input" placeholder="e.g. AI &amp; Networking Research" maxlength="60" required />
+              </div>
+              <div class="form-group">
+                <label for="hl-icon" class="form-label">Icon</label>
+                <select id="hl-icon" class="form-input">
+                  <option value="graduation">Graduation cap</option>
+                  <option value="globe">Globe</option>
+                  <option value="book">Book</option>
+                  <option value="team">Team / people</option>
+                  <option value="code">Code</option>
+                  <option value="ai">AI / chip</option>
+                  <option value="network">Network</option>
+                  <option value="research">Research / microscope</option>
+                  <option value="database">Database</option>
+                  <option value="briefcase">Briefcase</option>
+                  <option value="award">Award</option>
+                  <option value="rocket">Rocket</option>
+                  <option value="lightbulb">Lightbulb / ideas</option>
+                  <option value="heart">Heart / volunteering</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="hl-desc" class="form-label">Description</label>
+              <textarea id="hl-desc" rows="2" class="form-input form-textarea" maxlength="160" placeholder="One short sentence, e.g. Exploring how AI can make computer networks smarter and more secure"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="hl-order" class="form-label">Position (1 = first; blank = last)</label>
+              <input type="number" id="hl-order" class="form-input" min="1" max="100" placeholder="e.g. 1" />
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm" id="btn-save-highlight"><span>Save Card</span></button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-highlight-edit" style="display: none;"><span>Cancel</span></button>
+            </div>
+          </form>
+
+          <div class="admin-existing-section">
+            <h4 class="admin-form-heading">Your About Cards</h4>
+            <div class="admin-project-list" id="admin-highlights-list"></div>
           </div>
         </div>
       </div>
