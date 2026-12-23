@@ -3512,9 +3512,31 @@ a.contact-detail-val:hover {
    Between 1081px and 1240px the links sit closer together so it still fits;
    at 1080px and below (small laptops, tablets, narrow windows) the
    slide-out menu is used, exactly like on phones. */
+/* The header row may be a little wider than the page content so the full
+   menu (with the light/dark button) fits, and the menu always keeps some
+   space from the logo and the buttons. */
+.header .nav-container {
+  max-width: 1280px;
+}
+@media (min-width: 1081px) {
+  .nav-menu {
+    margin: 0 1rem;
+  }
+  .nav-list {
+    gap: 1.5rem;
+  }
+}
+
 @media (max-width: 1240px) {
   .nav-list {
     gap: 1.1rem;
+  }
+}
+
+/* "Let's Connect" repeats the Contact link; drop it where space is short */
+@media (max-width: 1180px) {
+  .nav-cta {
+    display: none;
   }
 }
 
@@ -4126,6 +4148,21 @@ a.testimonial-name:hover {
 [data-theme="light"] .admin-project-item:hover { background: #f1f5f9; }
 [data-theme="light"] .research-table tbody tr:nth-child(even) { background: rgba(15, 23, 42, 0.03); }
 [data-theme="light"] .research-stackbar { background: rgba(15, 23, 42, 0.08); }
+
+/* Overlays that stay dark (photo badges, photo viewer, gallery captions)
+   keep the dark-mode text colours so their text stays readable. */
+[data-theme="light"] .photo-count-badge,
+[data-theme="light"] .photo-tile-btn,
+[data-theme="light"] .lightbox,
+[data-theme="light"] .gallery-album-overlay {
+  color-scheme: dark;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #94a3b8;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --accent-primary: #38bdf8;
+}
 
 /* Mobile slide-out menu */
 @media (max-width: 1080px) {
